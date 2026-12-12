@@ -176,7 +176,8 @@ const $ = id => document.getElementById(id);
 let conditions = null;
 let coords = { latitude: 17.3850, longitude: 78.4867 };
 let locationLabel = "Hyderabad, India";
-let map = null, mapMarker = null, pendingMapLocation = null;\nlet conditionsRequestId = 0;
+let map = null, mapMarker = null, pendingMapLocation = null;
+let conditionsRequestId = 0;
 const clamp = (n,min=0,max=100) => Math.max(min,Math.min(max,n));
 const fmt = (v,d=1) => Number.isFinite(Number(v)) ? Number(v).toFixed(d) : "—";
 const riskLevels = [
