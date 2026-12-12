@@ -7,6 +7,7 @@
   <meta name="description" content="HEATSHIELD combines heat, sunlight, air quality and exposure context to help people make safer decisions." />
   <title>HEATSHIELD — Know Your Risk</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -39,6 +40,11 @@
     input[type=range] { accent-color:#f5a04e; width:100%; }
     .small-label { font-size:.75rem;color:#9aacc2; }
     .section-anchor { scroll-margin-top:90px; }
+    #locationMap { height:360px; border-radius:14px; border:1px solid var(--line); z-index:1; }
+    .leaflet-container { background:#dbe4ec; }
+    .supply-option { display:flex; align-items:center; gap:.75rem; padding:.9rem; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.035); }
+    .supply-option input[type=checkbox] { accent-color:#f5a04e; width:18px; height:18px; }
+    .qty { width:68px; background:#0b1728; border:1px solid rgba(255,255,255,.13); border-radius:9px; padding:.45rem; color:#fff; }
     @media (max-width:640px) { .risk-ring{width:112px;height:112px} }
   </style>
 </head>
@@ -50,7 +56,7 @@
         <div><div class="brand font-extrabold tracking-wide">HEAT<span class="text-orange-400">SHIELD</span></div><div class="text-[10px] tracking-[.2em] text-slate-400">KNOW YOUR RISK</div></div>
       </a>
       <nav class="hidden lg:flex items-center gap-6">
-        <a class="navlink" href="#risk">Risk checker</a><a class="navlink" href="#environment">Environment</a><a class="navlink" href="#hydration">Hydration</a><a class="navlink" href="#robot">Water bot</a><a class="navlink" href="#support">Emergency</a>
+        <a class="navlink" href="#risk">Risk checker</a><a class="navlink" href="#environment">Environment</a><a class="navlink" href="#hydration">Hydration</a><a class="navlink" href="#assistance">Supplies</a><a class="navlink" href="#support">Emergency</a>
       </nav>
       <a href="#risk" class="btn btn-primary text-sm">Check my risk <span aria-hidden="true">↗</span></a>
     </div>
@@ -86,7 +92,7 @@
           <div class="grid sm:grid-cols-2 gap-4 mt-5">
             <label class="block"><span class="small-label">Age</span><input id="age" class="field mt-2" type="number" min="1" max="110" value="16"></label>
             <label class="block"><span class="small-label">Activity / occupation</span><select id="job" class="field mt-2"><option value="student">Student / mostly indoors</option><option value="outdoor">Outdoor worker</option><option value="construction">Construction / heavy outdoor work</option><option value="elderly">Older adult (65+)</option><option value="commute">Outdoor commute / errands</option></select></label>
-            <label class="block sm:col-span-2"><span class="small-label">Location (coordinates used for live data)</span><div class="flex gap-2 mt-2"><input id="place" class="field" value="Hyderabad, India" aria-label="Location name"><button id="locateBtn" class="btn btn-secondary whitespace-nowrap" type="button" title="Use device location">◎ Locate</button></div></label>
+            <div class="block sm:col-span-2"><span class="small-label">Choose the location for your live conditions</span><div class="grid sm:grid-cols-2 gap-2 mt-2"><button id="locateBtn" class="btn btn-secondary" type="button">◎ Check my location</button><button id="openMapBtn" class="btn btn-secondary" type="button">⌖ Select location from map</button></div><p id="locationStatus" class="small-label mt-2">Selected: Hyderabad, India</p><div id="mapPanel" class="hidden mt-3 rounded-2xl border border-white/10 p-3"><label class="small-label" for="mapSearch">Search for a place or address</label><div class="flex gap-2 mt-2"><input id="mapSearch" class="field" placeholder="Search e.g. Vijayawada, Andhra Pradesh"><button id="mapSearchBtn" class="btn btn-primary" type="button">Search</button></div><p class="text-xs muted mt-2">Choose a result or click directly on the map to set an exact point.</p><div id="mapSearchResults" class="space-y-2 my-2"></div><div id="locationMap" class="mt-2"></div><button id="useMapLocation" class="btn btn-primary w-full mt-3" type="button" disabled>Use this location</button></div></div>
             <label class="block"><span class="small-label">Time outdoors</span><select id="duration" class="field mt-2"><option value="0">Mostly indoors</option><option value="1">Under 30 minutes</option><option value="2" selected>30–120 minutes</option><option value="3">Over 2 hours</option></select></label>
             <label class="block"><span class="small-label">Time of day</span><select id="exposureTime" class="field mt-2"><option value="auto" selected>Use local current time</option><option value="morning">Morning (before 11 AM)</option><option value="peak">Peak sun (11 AM–4 PM)</option><option value="evening">Evening (after 4 PM)</option></select></label>
           </div>
@@ -133,28 +139,21 @@
     </section>
 
     <section id="hydration" class="section-anchor py-10">
-      <div class="flex flex-wrap items-end justify-between gap-4 mb-5"><div><div class="eyebrow">04 / People support</div><h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Hydration & worker check-ins</h2><p class="muted mt-2">A simple local demo tracker for a small team.</p></div><span class="pill">Demo data · saved in this browser</span></div>
-      <div class="panel rounded-2xl p-5 overflow-x-auto">
-        <div class="flex flex-wrap justify-between gap-3 items-center mb-4"><h3 class="font-bold">Worker hydration board</h3><button id="addWorker" class="btn btn-secondary text-sm">＋ Add person</button></div>
-        <table class="w-full text-sm min-w-[560px]"><thead class="text-slate-400 border-b border-white/10"><tr><th class="text-left py-3 font-medium">Person</th><th class="text-left py-3 font-medium">Last check-in</th><th class="text-left py-3 font-medium">Status</th><th class="text-right py-3 font-medium">Action</th></tr></thead><tbody id="workerRows"></tbody></table>
-        <p class="text-xs muted mt-4">This is a reminder log, not a medical hydration prescription. Needs vary by person, activity and health circumstances.</p>
-      </div>
+      <div class="panel rounded-2xl p-6 sm:p-8"><div class="eyebrow">04 / Hydration support</div><h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Stay hydrated and cool</h2><p class="text-slate-300 mt-3 max-w-3xl">Drink water regularly, take cooling breaks and seek shade during hot conditions. Needs vary with activity and individual circumstances; follow medical advice if you have a condition that affects fluid intake.</p><div class="grid sm:grid-cols-3 gap-3 mt-5"><div class="metric"><div class="text-2xl">💧</div><div class="font-bold mt-2">Water</div><p class="small-label mt-1">Keep safe drinking water accessible.</p></div><div class="metric"><div class="text-2xl">🌳</div><div class="font-bold mt-2">Shade</div><p class="small-label mt-1">Take breaks in a cooler shaded place.</p></div><div class="metric"><div class="text-2xl">🧢</div><div class="font-bold mt-2">Sun protection</div><p class="small-label mt-1">Use a hat, protective clothing and sunscreen.</p></div></div></div>
     </section>
 
-    <section id="robot" class="section-anchor py-10">
-      <div class="mb-5"><div class="eyebrow">05 / Assisted response</div><h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Water delivery bot</h2><p class="muted mt-2">Connect the risk warning to a request for assistance.</p></div>
-      <div class="grid lg:grid-cols-[.8fr_1.2fr] gap-5">
-        <div class="panel rounded-2xl p-6">
-          <div class="flex items-center justify-between"><div><div class="eyebrow">Robot status</div><div class="text-2xl font-extrabold mt-2" id="botStatus">Idle</div></div><div class="w-14 h-14 rounded-2xl bg-sky-400/10 grid place-items-center text-3xl">🤖</div></div>
-          <p class="text-sm text-slate-300 mt-4" id="botMessage">The demo bot is standing by. A delivery request will update this screen only.</p>
-          <button id="sendBot" class="btn btn-primary w-full mt-6">💧 Request water delivery</button>
-          <div class="mt-4 rounded-xl bg-amber-400/10 border border-amber-300/20 p-3 text-xs text-amber-100">Demo mode: this button does not move a physical robot or send a network command. Real robot control needs an authenticated command service, hardware checks and an emergency stop.</div>
-        </div>
-        <div class="panel rounded-2xl p-6">
-          <div class="flex items-center justify-between gap-3"><h3 class="font-bold">Delivery activity</h3><span class="pill">Local demo log</span></div>
-          <div id="deliveryLog" class="mt-4 space-y-3"><p class="text-sm muted">No delivery requests yet.</p></div>
-          <div class="border-t border-white/10 mt-5 pt-5"><h3 class="font-bold">Robot arm controls · preview only</h3><p class="small-label mt-1">Sliders demonstrate the interface; values are not sent to hardware.</p><div class="grid sm:grid-cols-2 gap-4 mt-4" id="armControls"></div></div>
-        </div>
+    <section id="assistance" class="section-anchor py-10">
+      <div class="mb-5"><div class="eyebrow">05 / Assisted response</div><h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Heat-safety assistance & supply request</h2><p class="muted mt-2">Choose the supplies needed and record a request for the selected location.</p></div>
+      <div class="grid lg:grid-cols-[1.1fr_.9fr] gap-5">
+        <div class="panel rounded-2xl p-5 sm:p-6"><h3 class="font-bold text-lg">What supplies are needed?</h3><p class="small-label mt-1">Select one or more items and set quantities.</p><div class="grid sm:grid-cols-2 gap-3 mt-4">
+          <label class="supply-option"><input type="checkbox" name="supply" value="Drinking water"><span class="flex-1"><strong>💧 Drinking water</strong><span class="small-label block">Bottled or sealed drinking water</span></span><input class="qty" type="number" min="1" max="50" value="1" aria-label="Water quantity"></label>
+          <label class="supply-option"><input type="checkbox" name="supply" value="ORS sachets"><span class="flex-1"><strong>🧃 ORS sachets</strong><span class="small-label block">Prepare only as directed on the packet</span></span><input class="qty" type="number" min="1" max="50" value="1" aria-label="ORS quantity"></label>
+          <label class="supply-option"><input type="checkbox" name="supply" value="Umbrella / portable shade"><span class="flex-1"><strong>☂️ Umbrella / shade</strong><span class="small-label block">Portable sun or rain cover</span></span><input class="qty" type="number" min="1" max="20" value="1" aria-label="Umbrella quantity"></label>
+          <label class="supply-option"><input type="checkbox" name="supply" value="Sun-protection kit"><span class="flex-1"><strong>🧢 Sun-protection kit</strong><span class="small-label block">Hat and sunscreen</span></span><input class="qty" type="number" min="1" max="20" value="1" aria-label="Sun protection quantity"></label>
+          <label class="supply-option"><input type="checkbox" name="supply" value="Basic first-aid kit"><span class="flex-1"><strong>🩹 Basic first-aid kit</strong><span class="small-label block">Basic first-aid supplies</span></span><input class="qty" type="number" min="1" max="20" value="1" aria-label="First aid quantity"></label>
+          <label class="supply-option"><input type="checkbox" name="supply" value="Cooling supplies"><span class="flex-1"><strong>🌀 Cooling supplies</strong><span class="small-label block">Cooling towel or portable fan</span></span><input class="qty" type="number" min="1" max="20" value="1" aria-label="Cooling supply quantity"></label>
+        </div><label class="block mt-4"><span class="small-label">Additional note (optional)</span><textarea id="supplyNote" class="field mt-2" rows="2" placeholder="Any useful details for the request"></textarea></label><button id="submitSupply" class="btn btn-primary w-full mt-4">Submit demo supply request</button><p class="text-xs muted mt-3">Prototype only: requests are saved in this browser and are not sent to a supplier or robot. ORS is not emergency treatment. For severe symptoms, call 112.</p></div>
+        <div class="panel rounded-2xl p-5 sm:p-6"><div class="flex items-center justify-between gap-3"><h3 class="font-bold">Request activity</h3><span class="pill">Local demo log</span></div><div id="deliveryLog" class="mt-4 space-y-3"><p class="text-sm muted">No requests yet.</p></div><div class="border-t border-white/10 mt-5 pt-5"><h3 class="font-bold">Selected location</h3><p id="requestLocation" class="text-sm text-slate-300 mt-2">Hyderabad, India</p><p class="small-label mt-2">Requests use the location selected in the risk checker.</p></div></div>
       </div>
     </section>
 
@@ -171,11 +170,13 @@
 
   <footer class="border-t border-white/10 py-7"><div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between gap-3 text-xs text-slate-500"><span>© 2026 HEATSHIELD · Prototype</span><span>Not a medical device. Follow local public-health alerts and professional advice.</span></div></footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 const $ = id => document.getElementById(id);
 let conditions = null;
 let coords = { latitude: 17.3850, longitude: 78.4867 };
 let locationLabel = "Hyderabad, India";
+let map = null, mapMarker = null, pendingMapLocation = null;
 const clamp = (n,min=0,max=100) => Math.max(min,Math.min(max,n));
 const fmt = (v,d=1) => Number.isFinite(Number(v)) ? Number(v).toFixed(d) : "—";
 const riskLevels = [
@@ -298,39 +299,80 @@ async function loadConditions() {
 }
 $("calculateBtn").addEventListener("click",calculate);
 ["age","job","duration","exposureTime"].forEach(id=>$(id).addEventListener("change",calculate));
+function applyLocation(lat,lon,label){
+  coords={latitude:Number(lat),longitude:Number(lon)};
+  locationLabel=label||"Selected map location";
+  $("locationStatus").textContent="Selected: "+locationLabel;
+  $("heroLocation").textContent=locationLabel;
+  $("requestLocation").textContent=locationLabel;
+  loadConditions();
+}
 $("locateBtn").addEventListener("click",()=>{
   if(!navigator.geolocation){alert("Location is not supported by this browser.");return;}
-  $("locateBtn").textContent="Locating…";
+  $("locateBtn").textContent="Checking location…";
   navigator.geolocation.getCurrentPosition(pos=>{
-    coords={latitude:pos.coords.latitude,longitude:pos.coords.longitude};
-    locationLabel="Your current location"; $("place").value=locationLabel; $("locateBtn").textContent="◎ Locate"; loadConditions();
-  },()=>{$("locateBtn").textContent="◎ Locate";alert("Location permission was not granted. Hyderabad remains selected.");},{timeout:10000});
+    $("locateBtn").textContent="◎ Check my location";
+    applyLocation(pos.coords.latitude,pos.coords.longitude,"Your current location");
+  },()=>{
+    $("locateBtn").textContent="◎ Check my location";
+    alert("Location permission was not granted. You can select a point using the map instead.");
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 });
-$("place").addEventListener("change",()=>{ if($("place").value.trim().toLowerCase().includes("hyderabad")){coords={latitude:17.385,longitude:78.4867};locationLabel="Hyderabad, India";loadConditions();} });
-let workers=JSON.parse(localStorage.getItem("hs_workers")||"null")||[
-  {name:"Worker 01",last:"Not checked in",status:"Needs check-in"},
-  {name:"Worker 02",last:"1:05 PM",status:"Checked in"},
-  {name:"Worker 03",last:"Not checked in",status:"Needs check-in"}
-];
-function saveWorkers(){localStorage.setItem("hs_workers",JSON.stringify(workers));}
-function renderWorkers(){
-  $("workerRows").innerHTML=workers.map((w,i)=>`<tr class="border-b border-white/5"><td class="py-4 font-semibold">${escapeHtml(w.name)}</td><td class="py-4 text-slate-400">${escapeHtml(w.last)}</td><td class="py-4"><span class="pill">${escapeHtml(w.status)}</span></td><td class="py-4 text-right"><button class="btn btn-secondary text-xs" data-check="${i}">Log check-in</button></td></tr>`).join("");
-  document.querySelectorAll("[data-check]").forEach(b=>b.addEventListener("click",()=>{let w=workers[Number(b.dataset.check)];w.last=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});w.status="Checked in";saveWorkers();renderWorkers();}));
+$("openMapBtn").addEventListener("click",()=>{
+  $("mapPanel").classList.toggle("hidden");
+  if(!$("mapPanel").classList.contains("hidden")){
+    if(!map){
+      map=L.map("locationMap").setView([coords.latitude,coords.longitude],7);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
+      map.on("click",e=>setMapPoint(e.latlng.lat,e.latlng.lng));
+    }
+    setTimeout(()=>map.invalidateSize(),100);
+  }
+});
+async function setMapPoint(lat,lon,label){
+  pendingMapLocation={lat,lon,label:label||""};
+  if(mapMarker)map.removeLayer(mapMarker);
+  mapMarker=L.marker([lat,lon]).addTo(map);
+  map.setView([lat,lon],Math.max(map.getZoom(),11));
+  if(!label){
+    try{const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+encodeURIComponent(lat)+"&lon="+encodeURIComponent(lon));if(r.ok){const d=await r.json();pendingMapLocation.label=d.display_name||"Map location";}}
+    catch(e){pendingMapLocation.label="Map location";}
+  }
+  $("useMapLocation").disabled=false;
+  $("locationStatus").textContent="Map point: "+(pendingMapLocation.label||"Selected point");
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-$("addWorker").addEventListener("click",()=>{const n=prompt("Name or label for this person:");if(n&&n.trim()){workers.push({name:n.trim(),last:"Not checked in",status:"Needs check-in"});saveWorkers();renderWorkers();}});
-renderWorkers();
+$("mapSearchBtn").addEventListener("click",async()=>{
+  const q=$("mapSearch").value.trim();if(!q){alert("Enter a place or address to search.");return;}
+  $("mapSearchResults").innerHTML='<p class="small-label">Searching…</p>';
+  try{
+    const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q="+encodeURIComponent(q));
+    if(!r.ok)throw new Error("Search unavailable");
+    const results=await r.json();
+    $("mapSearchResults").innerHTML=results.length?results.map((x,i)=>'<button type="button" data-place="'+i+'" class="btn btn-secondary w-full text-left text-sm">'+escapeHtml(x.display_name)+'</button>').join(""):'<p class="small-label">No places found. Try a more specific name.</p>';
+    document.querySelectorAll("[data-place]").forEach(b=>b.addEventListener("click",()=>{const x=results[Number(b.dataset.place)];setMapPoint(Number(x.lat),Number(x.lon),x.display_name);}));
+  }catch(e){$("mapSearchResults").innerHTML='<p class="text-sm text-amber-200">Place search is temporarily unavailable. Click the map to choose a point.</p>';}
+});
+$("mapSearch").addEventListener("keydown",e=>{if(e.key==="Enter")$("mapSearchBtn").click();});
+$("useMapLocation").addEventListener("click",()=>{
+  if(!pendingMapLocation)return;
+  applyLocation(pendingMapLocation.lat,pendingMapLocation.lon,pendingMapLocation.label||"Selected map location");
+  $("mapPanel").classList.add("hidden");
+});
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 let deliveries=JSON.parse(localStorage.getItem("hs_deliveries")||"[]");
-function renderDeliveries(){ $("deliveryLog").innerHTML=deliveries.length?deliveries.slice().reverse().map(d=>`<div class="flex justify-between gap-3 text-sm border-b border-white/5 pb-3"><div><div class="font-semibold">${escapeHtml(d.label)}</div><div class="small-label">${escapeHtml(d.time)}</div></div><span class="text-emerald-300">${escapeHtml(d.status)}</span></div>`).join(""):'<p class="text-sm muted">No delivery requests yet.</p>'; }
-$("sendBot").addEventListener("click",()=>{
-  const now=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-  $("botStatus").textContent="Request logged";$("botMessage").textContent="A demo delivery request has been recorded locally. No robot command was transmitted.";
-  deliveries.push({label:"Water delivery request",time:now,status:"Demo only"});localStorage.setItem("hs_deliveries",JSON.stringify(deliveries));renderDeliveries();
+function renderDeliveries(){
+  $("deliveryLog").innerHTML=deliveries.length?deliveries.slice().reverse().map(d=>`<div class="border-b border-white/5 pb-3"><div class="flex justify-between gap-3 text-sm"><strong>${escapeHtml(d.label)}</strong><span class="text-emerald-300">Demo only</span></div><div class="small-label mt-1">${escapeHtml(d.time)} · ${escapeHtml(d.location)}</div><p class="small-label mt-1">${escapeHtml(d.note||"")}</p></div>`).join(""):'<p class="text-sm muted">No requests yet.</p>';
+}
+$("submitSupply").addEventListener("click",()=>{
+  const selected=[...document.querySelectorAll('input[name="supply"]:checked')];
+  if(!selected.length){alert("Select at least one supply.");return;}
+  const items=selected.map(el=>{const qty=el.closest("label").querySelector(".qty");return el.value+" × "+Math.max(1,Math.min(50,Number(qty.value)||1));});
+  deliveries.push({label:items.join(", "),time:new Date().toLocaleString(),location:locationLabel,note:$("supplyNote").value.trim()});
+  localStorage.setItem("hs_deliveries",JSON.stringify(deliveries));
+  renderDeliveries();
+  alert("Demo request saved in this browser. No real-world delivery has been dispatched.");
 });
 renderDeliveries();
-const armNames=["Base","Shoulder","Elbow","Gripper"];
-$("armControls").innerHTML=armNames.map(n=>`<label><div class="flex justify-between text-sm"><span>${n}</span><strong id="v${n}">90°</strong></div><input type="range" min="0" max="180" value="90" data-arm="${n}"></label>`).join("");
-document.querySelectorAll("[data-arm]").forEach(el=>el.addEventListener("input",()=>{$("v"+el.dataset.arm).textContent=el.value+"°";}));
 $("sosBtn").addEventListener("click",()=>{$("sosPanel").classList.remove("hidden");$("sosPanel").scrollIntoView({behavior:"smooth",block:"nearest"});});
 loadConditions();
 setInterval(loadConditions,10*60*1000);
