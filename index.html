@@ -358,6 +358,7 @@ $("useMapLocation").addEventListener("click",()=>{
   applyLocation(pendingMapLocation.lat,pendingMapLocation.lon,pendingMapLocation.label||"Selected map location");
   $("mapPanel").classList.add("hidden");
 });
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 let deliveries=JSON.parse(localStorage.getItem("hs_deliveries")||"[]");
 function renderDeliveries(){
   $("deliveryLog").innerHTML=deliveries.length?deliveries.slice().reverse().map(d=>`<div class="border-b border-white/5 pb-3"><div class="flex justify-between gap-3 text-sm"><strong>${escapeHtml(d.label)}</strong><span class="text-emerald-300">Demo only</span></div><div class="small-label mt-1">${escapeHtml(d.time)} · ${escapeHtml(d.location)}</div><p class="small-label mt-1">${escapeHtml(d.note||"")}</p></div>`).join(""):'<p class="text-sm muted">No requests yet.</p>';
