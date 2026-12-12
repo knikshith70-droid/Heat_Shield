@@ -176,7 +176,7 @@ const $ = id => document.getElementById(id);
 let conditions = null;
 let coords = { latitude: 17.3850, longitude: 78.4867 };
 let locationLabel = "Hyderabad, India";
-let map = null, mapMarker = null, pendingMapLocation = null;
+let map = null, mapMarker = null, pendingMapLocation = null;\nlet conditionsRequestId = 0;
 const clamp = (n,min=0,max=100) => Math.max(min,Math.min(max,n));
 const fmt = (v,d=1) => Number.isFinite(Number(v)) ? Number(v).toFixed(d) : "—";
 const riskLevels = [
@@ -233,10 +233,13 @@ function calculate() {
   const age=Number($("age").value)||16, job=$("job").value, duration=Number($("duration").value), period=exposurePeriod();
   const available=[heat,solar,air,cum?.score].filter(v=>v!==null);
   if (!available.length) return;
-  // Strongest hazard is retained; exposure context can raise but never dilute the warning.
-  let base=Math.max(...available);
-  let personal=(age>=65?9:age<5?8:0)+(job==="construction"?10:job==="outdoor"?7:job==="elderly"?9:0)+(duration*3)+(period==="peak"?8:period==="morning"?2:0);
-  let score=Math.round(clamp(base+personal));
+  // Keep immediate hazards distinct from multi-day context. Cumulative exposure
+  // informs the result, but must not overpower current conditions by itself.
+  const immediate=[heat,solar,air].filter(v=>v!==null);
+  const base=immediate.length?Math.max(...immediate):0;
+  const personal=(age>=65?6:age<5?5:0)+(job==="construction"?5:job==="outdoor"?4:job==="elderly"?5:0)+(duration*1.5)+(period==="peak"?4:period==="morning"?1:0);
+  const cumulativeContext=cum?.score??0;
+  const score=Math.round(clamp(base*0.78+cumulativeContext*0.12+Math.min(personal,15)));
   const level=levelFor(score);
   $("riskRing").style.setProperty("--risk",level.color); $("riskRing").style.setProperty("--angle",(score*3.6)+"deg");
   $("riskScore").textContent=score; $("riskLevel").textContent=level.label; $("riskLevel").style.color=level.color;
@@ -276,23 +279,30 @@ function renderDimension(id,score,title,note) {
   $(id+"Note").textContent=title+" · "+note;
 }
 async function loadConditions() {
-  $("liveStatus").textContent="Loading";
+  const requestId=++conditionsRequestId;
+  const selected={latitude:coords.latitude,longitude:coords.longitude};
+  $("liveStatus").textContent="Updating conditions…";
   try {
-    const res=await fetch(`/api/conditions?latitude=${coords.latitude}&longitude=${coords.longitude}`);
+    const params=new URLSearchParams({latitude:String(selected.latitude),longitude:String(selected.longitude)});
+    const res=await fetch(`/api/conditions?${params.toString()}`,{cache:"no-store"});
+    if(requestId!==conditionsRequestId)return; // Ignore an older location response.
     if(!res.ok) throw new Error("Weather service returned "+res.status);
-    conditions=await res.json();
-    const w=conditions.weather?.current||{},a=conditions.air?.current||{};
+    const payload=await res.json();
+    if(!payload?.weather?.current) throw new Error("Weather response did not contain current conditions.");
+    conditions=payload;
+    const w=conditions.weather.current,a=conditions.air?.current||{};
     $("heroTemp").textContent=fmt(w.temperature_2m)+"°";
     $("heroFeels").textContent=fmt(w.apparent_temperature)+"°";
     $("heroUV").textContent=fmt(a.uv_index??w.uv_index,1);
     $("heroPM").textContent=fmt(a.pm2_5);
     $("heroLocation").textContent=locationLabel;
-    $("liveStatus").textContent="Live data loaded";
-    $("thermalNote").textContent="Weather observations received.";
+    $("requestLocation").textContent=locationLabel;
+    $("liveStatus").textContent="Updated "+new Date(payload.fetchedAt||Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
     calculate();
   } catch(err) {
+    if(requestId!==conditionsRequestId)return;
     $("liveStatus").textContent="Data unavailable";
-    $("riskSummary").textContent="Could not load live data. Deploy this project to Vercel so its /api/conditions function is available, then refresh.";
+    $("riskSummary").textContent="Could not load live conditions for this location. Check the deployment and /api/conditions endpoint, then retry.";
     $("dataCoverage").textContent="Unable to reach data service";
     console.error(err);
   }

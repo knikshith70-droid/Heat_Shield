@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "no-store, max-age=0");
   const latitude = Number(req.query.latitude);
   const longitude = Number(req.query.longitude);
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
