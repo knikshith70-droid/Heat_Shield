@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/conditions.js": {
+      "maxDuration": 10
+    }
+  }
+}

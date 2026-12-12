@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101b2d" />
+  <meta name="description" content="HEATSHIELD combines heat, sunlight, air quality and exposure context to help people make safer decisions." />
+  <title>HEATSHIELD — Know Your Risk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; --bg:#0b1423; --panel:#111f33; --line:rgba(255,255,255,.09); --muted:#91a2b8; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(ellipse at 12% -10%,rgba(234,129,54,.16),transparent 34%),radial-gradient(ellipse at 95% 10%,rgba(38,146,193,.13),transparent 30%),var(--bg); color:#f4f7fb; font-family:"DM Sans",sans-serif; }
+    h1,h2,h3,.brand { font-family:Manrope,sans-serif; }
+    .panel { background:linear-gradient(145deg,rgba(21,38,60,.96),rgba(14,27,44,.96)); border:1px solid var(--line); box-shadow:0 18px 55px rgba(0,0,0,.16); }
+    .muted { color:var(--muted); }
+    .eyebrow { letter-spacing:.16em; text-transform:uppercase; font-size:.68rem; font-weight:700; color:#9db0c8; }
+    .pill { border:1px solid var(--line); background:rgba(255,255,255,.045); border-radius:999px; padding:.38rem .7rem; font-size:.75rem; }
+    .field { width:100%; background:#0b1728; border:1px solid rgba(255,255,255,.13); border-radius:12px; padding:.78rem .9rem; color:#f5f7fa; outline:none; }
+    .field:focus { border-color:#f59e55; box-shadow:0 0 0 3px rgba(245,158,85,.12); }
+    .btn { border-radius:12px; padding:.78rem 1rem; font-weight:700; transition:.18s ease; }
+    .btn-primary { background:linear-gradient(100deg,#f28b45,#f4b34f); color:#1a2432; }
+    .btn-primary:hover { filter:brightness(1.08); transform:translateY(-1px); }
+    .btn-secondary { background:rgba(255,255,255,.07); border:1px solid var(--line); color:#edf3fa; }
+    .btn-danger { background:#9e303b; color:white; }
+    .metric { background:rgba(255,255,255,.045); border:1px solid var(--line); border-radius:15px; padding:1rem; }
+    .risk-ring { width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--risk) 0deg,var(--risk) var(--angle),rgba(255,255,255,.09) var(--angle));position:relative; }
+    .risk-ring:before { content:"";position:absolute;inset:9px;border-radius:50%;background:#122238; }
+    .risk-ring > div { position:relative;text-align:center; }
+    .navlink { color:#b7c5d6;font-size:.88rem; }
+    .navlink:hover { color:white; }
+    .dot { width:8px;height:8px;border-radius:50%;display:inline-block;background:#48c78e;box-shadow:0 0 12px currentColor; }
+    .bar { height:7px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden; }
+    .bar > span { display:block;height:100%;border-radius:99px; }
+    .map-tile { min-height:94px;border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.035); }
+    input[type=range] { accent-color:#f5a04e; width:100%; }
+    .small-label { font-size:.75rem;color:#9aacc2; }
+    .section-anchor { scroll-margin-top:90px; }
+    @media (max-width:640px) { .risk-ring{width:112px;height:112px} }
+  </style>
+</head>
+<body>
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b1423]/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-400 to-amber-300 text-slate-900 grid place-items-center text-xl">☀</div>
+        <div><div class="brand font-extrabold tracking-wide">HEAT<span class="text-orange-400">SHIELD</span></div><div class="text-[10px] tracking-[.2em] text-slate-400">KNOW YOUR RISK</div></div>
+      </a>
+      <nav class="hidden lg:flex items-center gap-6">
+        <a class="navlink" href="#risk">Risk checker</a><a class="navlink" href="#environment">Environment</a><a class="navlink" href="#hydration">Hydration</a><a class="navlink" href="#robot">Water bot</a><a class="navlink" href="#support">Emergency</a>
+      </nav>
+      <a href="#risk" class="btn btn-primary text-sm">Check my risk <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6">
+    <section class="pt-14 sm:pt-20 pb-12 grid lg:grid-cols-[1.15fr_.85fr] gap-10 items-center">
+      <div>
+        <div class="inline-flex items-center gap-2 pill mb-6"><span class="dot"></span> LIVE CONDITIONS · HYDERABAD & BEYOND</div>
+        <h1 class="text-4xl sm:text-6xl font-extrabold leading-[1.08] tracking-tight max-w-3xl">Don't just see the temperature.<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-300 via-amber-200 to-sky-300">Know YOUR risk.</span></h1>
+        <p class="text-slate-300 text-lg leading-relaxed mt-6 max-w-2xl">The same hot day can affect people differently. HEATSHIELD brings together heat, sunlight, air quality and exposure context to make the warning more meaningful.</p>
+        <div class="flex flex-wrap gap-3 mt-8"><a href="#risk" class="btn btn-primary">Check my risk <span class="ml-2">→</span></a><a href="#how" class="btn btn-secondary">How it works</a></div>
+        <div class="flex flex-wrap gap-5 mt-8 text-sm text-slate-400"><span>☀ Solar exposure</span><span>🌡 Thermal stress</span><span>🌫 Air quality</span><span>💧 Hydration support</span></div>
+      </div>
+      <div class="panel rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+        <div class="absolute -right-12 -top-16 w-52 h-52 rounded-full bg-orange-400/10 blur-3xl"></div>
+        <div class="flex items-center justify-between gap-3 relative"><div><div class="eyebrow">Current conditions</div><div class="text-xl font-bold mt-1" id="heroLocation">Hyderabad, India</div></div><span class="pill"><span class="dot mr-2"></span><span id="liveStatus">Connecting</span></span></div>
+        <div class="grid grid-cols-2 gap-3 mt-6 relative">
+          <div class="metric"><div class="small-label">Air temperature</div><div class="text-3xl font-extrabold mt-1" id="heroTemp">--°</div><div class="small-label mt-1">Current · °C</div></div>
+          <div class="metric"><div class="small-label">Feels like</div><div class="text-3xl font-extrabold mt-1" id="heroFeels">--°</div><div class="small-label mt-1">Apparent temperature</div></div>
+          <div class="metric"><div class="small-label">UV index</div><div class="text-2xl font-bold mt-1" id="heroUV">--</div><div class="small-label mt-1">Solar exposure indicator</div></div>
+          <div class="metric"><div class="small-label">PM2.5</div><div class="text-2xl font-bold mt-1" id="heroPM">--</div><div class="small-label mt-1">µg/m³</div></div>
+        </div>
+        <p class="text-xs text-slate-500 mt-4 relative">Live data is fetched when available. Values may be delayed or unavailable depending on the provider.</p>
+      </div>
+    </section>
+
+    <section id="risk" class="section-anchor py-8">
+      <div class="flex flex-wrap justify-between items-end gap-4 mb-5"><div><div class="eyebrow">01 / Personal assessment</div><h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Your heat & sun risk</h2><p class="muted mt-2">Add a little context to turn environmental data into practical guidance.</p></div><span class="pill">Illustrative screening · Not a medical diagnosis</span></div>
+      <div class="grid lg:grid-cols-[.85fr_1.15fr] gap-5">
+        <div class="panel rounded-2xl p-5 sm:p-6">
+          <h3 class="font-bold text-lg">Personal details</h3>
+          <div class="grid sm:grid-cols-2 gap-4 mt-5">
+            <label class="block"><span class="small-label">Age</span><input id="age" class="field mt-2" type="number" min="1" max="110" value="16"></label>
+            <label class="block"><span class="small-label">Activity / occupation</span><select id="job" class="field mt-2"><option value="student">Student / mostly indoors</option><option value="outdoor">Outdoor worker</option><option value="construction">Construction / heavy outdoor work</option><option value="elderly">Older adult (65+)</option><option value="commute">Outdoor commute / errands</option></select></label>
+            <label class="block sm:col-span-2"><span class="small-label">Location (coordinates used for live data)</span><div class="flex gap-2 mt-2"><input id="place" class="field" value="Hyderabad, India" aria-label="Location name"><button id="locateBtn" class="btn btn-secondary whitespace-nowrap" type="button" title="Use device location">◎ Locate</button></div></label>
+            <label class="block"><span class="small-label">Time outdoors</span><select id="duration" class="field mt-2"><option value="0">Mostly indoors</option><option value="1">Under 30 minutes</option><option value="2" selected>30–120 minutes</option><option value="3">Over 2 hours</option></select></label>
+            <label class="block"><span class="small-label">Time of day</span><select id="exposureTime" class="field mt-2"><option value="auto" selected>Use local current time</option><option value="morning">Morning (before 11 AM)</option><option value="peak">Peak sun (11 AM–4 PM)</option><option value="evening">Evening (after 4 PM)</option></select></label>
+          </div>
+          <button id="calculateBtn" class="btn btn-primary w-full mt-5">Calculate my risk →</button>
+          <p class="text-xs muted mt-3">Age and activity are broad context indicators, not a substitute for individual medical advice.</p>
+        </div>
+        <div class="panel rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap justify-between gap-4 items-center">
+            <div><div class="eyebrow">Combined assessment</div><h3 class="text-xl font-bold mt-1">Your current warning</h3></div>
+            <span class="pill" id="assessmentTime">Waiting for data</span>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-6 mt-6">
+            <div class="risk-ring shrink-0" id="riskRing" style="--risk:#7b8da5;--angle:0deg"><div><div class="text-3xl font-extrabold" id="riskScore">--</div><div class="text-[10px] uppercase tracking-widest text-slate-400">Index</div></div></div>
+            <div class="flex-1 text-center sm:text-left"><div class="text-3xl font-extrabold" id="riskLevel">Awaiting data</div><p class="text-slate-300 mt-2 leading-relaxed" id="riskSummary">Load local weather and air-quality conditions to generate your assessment.</p><div class="mt-3 flex flex-wrap gap-2 justify-center sm:justify-start"><span class="pill" id="heatTag">Heat: --</span><span class="pill" id="sunTag">Sun: --</span><span class="pill" id="airTag">Air: --</span></div></div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3 mt-6">
+            <div class="metric"><div class="small-label">What is driving the warning?</div><ul id="drivers" class="text-sm text-slate-300 mt-2 space-y-1"><li>• Waiting for environmental data</li></ul></div>
+            <div class="metric"><div class="small-label">What should you do?</div><ul id="advice" class="text-sm text-slate-300 mt-2 space-y-1"><li>• Check the latest conditions before going outdoors.</li></ul></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="environment" class="section-anchor py-10">
+      <div class="mb-5"><div class="eyebrow">02 / Environmental intelligence</div><h2 class="text-2xl sm:text-3xl font-extrabold mt-2">More than a temperature number</h2><p class="muted mt-2">Each dimension is assessed separately so one hazard cannot disappear inside an average.</p></div>
+      <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <article class="panel rounded-2xl p-5"><div class="text-2xl">🌡️</div><h3 class="font-bold mt-3">Thermal stress</h3><p class="small-label mt-2">Temperature · humidity · wind</p><div class="text-2xl font-extrabold mt-4" id="thermalValue">--</div><div class="bar mt-3"><span id="thermalBar" style="width:0%;background:#f59e0b"></span></div><p class="text-xs muted mt-3" id="thermalNote">Waiting for weather data.</p></article>
+        <article class="panel rounded-2xl p-5"><div class="text-2xl">☀️</div><h3 class="font-bold mt-3">Solar exposure</h3><p class="small-label mt-2">UV index · solar radiation · clouds</p><div class="text-2xl font-extrabold mt-4" id="solarValue">--</div><div class="bar mt-3"><span id="solarBar" style="width:0%;background:#fb923c"></span></div><p class="text-xs muted mt-3" id="solarNote">UV exposure is distinct from heat stress.</p></article>
+        <article class="panel rounded-2xl p-5"><div class="text-2xl">🌫️</div><h3 class="font-bold mt-3">Air-quality stress</h3><p class="small-label mt-2">Ozone · PM2.5</p><div class="text-2xl font-extrabold mt-4" id="airValue">--</div><div class="bar mt-3"><span id="airBar" style="width:0%;background:#38bdf8"></span></div><p class="text-xs muted mt-3" id="airNote">Waiting for air-quality data.</p></article>
+        <article class="panel rounded-2xl p-5"><div class="text-2xl">🌙</div><h3 class="font-bold mt-3">Cumulative exposure</h3><p class="small-label mt-2">Hot days · warm nights · acclimatisation</p><div class="text-2xl font-extrabold mt-4" id="cumulativeValue">--</div><div class="bar mt-3"><span id="cumulativeBar" style="width:0%;background:#a78bfa"></span></div><p class="text-xs muted mt-3" id="cumulativeNote">Historical context is estimated from recent daily weather.</p></article>
+      </div>
+      <div class="panel rounded-2xl p-5 mt-4">
+        <div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-bold">Data availability</h3><p class="small-label mt-1">Unavailable measurements are not treated as zero.</p></div><span class="pill" id="dataCoverage">Checking sources…</span></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-sm" id="dataFlags"><div class="metric">Weather: pending</div><div class="metric">UV / radiation: pending</div><div class="metric">Air quality: pending</div><div class="metric">Recent history: pending</div></div>
+      </div>
+    </section>
+
+    <section id="how" class="section-anchor py-10">
+      <div class="panel rounded-2xl p-6 sm:p-8">
+        <div class="eyebrow">03 / How HEATSHIELD thinks</div><h2 class="text-2xl font-extrabold mt-2">Separate hazards. One clear warning.</h2>
+        <p class="text-slate-300 mt-3 max-w-3xl">HEATSHIELD keeps thermal stress, UV exposure and air-quality stress as distinct indicators. The overall alert follows the strongest available hazard and adds exposure context, instead of averaging a severe warning away. This prototype uses transparent screening rules, not a clinically validated prediction model.</p>
+        <div class="grid md:grid-cols-3 gap-4 mt-6"><div class="metric"><div class="eyebrow">A / Measure</div><div class="font-bold mt-2">Live environment</div><p class="small-label mt-2">Weather, solar and air-quality observations from public data services.</p></div><div class="metric"><div class="eyebrow">B / Context</div><div class="font-bold mt-2">Exposure & people</div><p class="small-label mt-2">Activity, time outdoors, time of day and recent hot conditions.</p></div><div class="metric"><div class="eyebrow">C / Respond</div><div class="font-bold mt-2">Practical actions</div><p class="small-label mt-2">Shade, breaks, hydration, reduced exertion and help when unwell.</p></div></div>
+      </div>
+    </section>
+
+    <section id="hydration" class="section-anchor py-10">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-5"><div><div class="eyebrow">04 / People support</div><h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Hydration & worker check-ins</h2><p class="muted mt-2">A simple local demo tracker for a small team.</p></div><span class="pill">Demo data · saved in this browser</span></div>
+      <div class="panel rounded-2xl p-5 overflow-x-auto">
+        <div class="flex flex-wrap justify-between gap-3 items-center mb-4"><h3 class="font-bold">Worker hydration board</h3><button id="addWorker" class="btn btn-secondary text-sm">＋ Add person</button></div>
+        <table class="w-full text-sm min-w-[560px]"><thead class="text-slate-400 border-b border-white/10"><tr><th class="text-left py-3 font-medium">Person</th><th class="text-left py-3 font-medium">Last check-in</th><th class="text-left py-3 font-medium">Status</th><th class="text-right py-3 font-medium">Action</th></tr></thead><tbody id="workerRows"></tbody></table>
+        <p class="text-xs muted mt-4">This is a reminder log, not a medical hydration prescription. Needs vary by person, activity and health circumstances.</p>
+      </div>
+    </section>
+
+    <section id="robot" class="section-anchor py-10">
+      <div class="mb-5"><div class="eyebrow">05 / Assisted response</div><h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Water delivery bot</h2><p class="muted mt-2">Connect the risk warning to a request for assistance.</p></div>
+      <div class="grid lg:grid-cols-[.8fr_1.2fr] gap-5">
+        <div class="panel rounded-2xl p-6">
+          <div class="flex items-center justify-between"><div><div class="eyebrow">Robot status</div><div class="text-2xl font-extrabold mt-2" id="botStatus">Idle</div></div><div class="w-14 h-14 rounded-2xl bg-sky-400/10 grid place-items-center text-3xl">🤖</div></div>
+          <p class="text-sm text-slate-300 mt-4" id="botMessage">The demo bot is standing by. A delivery request will update this screen only.</p>
+          <button id="sendBot" class="btn btn-primary w-full mt-6">💧 Request water delivery</button>
+          <div class="mt-4 rounded-xl bg-amber-400/10 border border-amber-300/20 p-3 text-xs text-amber-100">Demo mode: this button does not move a physical robot or send a network command. Real robot control needs an authenticated command service, hardware checks and an emergency stop.</div>
+        </div>
+        <div class="panel rounded-2xl p-6">
+          <div class="flex items-center justify-between gap-3"><h3 class="font-bold">Delivery activity</h3><span class="pill">Local demo log</span></div>
+          <div id="deliveryLog" class="mt-4 space-y-3"><p class="text-sm muted">No delivery requests yet.</p></div>
+          <div class="border-t border-white/10 mt-5 pt-5"><h3 class="font-bold">Robot arm controls · preview only</h3><p class="small-label mt-1">Sliders demonstrate the interface; values are not sent to hardware.</p><div class="grid sm:grid-cols-2 gap-4 mt-4" id="armControls"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="support" class="section-anchor py-10 pb-16">
+      <div class="panel rounded-2xl p-6 sm:p-8 border border-rose-400/20">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="max-w-2xl"><div class="eyebrow text-rose-300">06 / When someone feels unwell</div><h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Don't wait for the dashboard.</h2><p class="text-slate-300 mt-3">If someone becomes confused, collapses, has a seizure or seems severely unwell in the heat, treat it as an emergency. Move them to a cooler place and seek urgent medical help. Do not leave them alone.</p></div>
+          <div class="min-w-[220px]"><button id="sosBtn" class="btn btn-danger w-full text-lg">🚨 I need help</button><a href="tel:112" class="btn btn-secondary block text-center mt-3">Call India's emergency number: 112</a></div>
+        </div>
+        <div id="sosPanel" class="hidden mt-5 rounded-xl bg-rose-950/50 border border-rose-300/20 p-4 text-sm"><strong>Emergency guidance:</strong> Call 112 if this is an emergency. Move the person to shade or a cooler area, loosen excess clothing, and cool them with water and fanning while help is arranged. Do not give fluids to someone who is confused or unable to swallow safely.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/10 py-7"><div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between gap-3 text-xs text-slate-500"><span>© 2026 HEATSHIELD · Prototype</span><span>Not a medical device. Follow local public-health alerts and professional advice.</span></div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let conditions = null;
+let coords = { latitude: 17.3850, longitude: 78.4867 };
+let locationLabel = "Hyderabad, India";
+const clamp = (n,min=0,max=100) => Math.max(min,Math.min(max,n));
+const fmt = (v,d=1) => Number.isFinite(Number(v)) ? Number(v).toFixed(d) : "—";
+const riskLevels = [
+  {max:19,label:"GREEN · Low",color:"#36b77b",summary:"Lower measured risk at this time. Keep normal precautions and check again if conditions change."},
+  {max:39,label:"YELLOW · Caution",color:"#d9b342",summary:"Some conditions may increase discomfort or exposure risk. Plan shade, water and breaks."},
+  {max:59,label:"ORANGE · High",color:"#ef923f",summary:"Several conditions may be challenging. Reduce strenuous outdoor activity and take frequent cooling breaks."},
+  {max:79,label:"RED · Very high",color:"#ef5c55",summary:"Conditions may pose significant risk, especially during prolonged outdoor activity. Avoid peak exposure where possible."},
+  {max:100,label:"DARK RED · Extreme",color:"#a8324a",summary:"Very hazardous conditions may be present. Postpone non-essential outdoor exertion and follow official local alerts."}
+];
+function scoreHeat(w) {
+  const temp = w.temperature_2m, feels = w.apparent_temperature, rh = w.relative_humidity_2m, wind = w.wind_speed_10m;
+  if (![temp,feels,rh,wind].every(Number.isFinite)) return null;
+  let s = clamp((feels-24)*4.1 + Math.max(0,rh-45)*.22 + Math.max(0,3-wind)*2.2);
+  return Math.round(s);
+}
+function scoreSolar(a,w) {
+  const uv = a?.uv_index ?? w?.uv_index;
+  const rad = w?.shortwave_radiation;
+  if (!Number.isFinite(uv) && !Number.isFinite(rad)) return null;
+  let uvScore = Number.isFinite(uv) ? clamp(uv/11*100) : null;
+  let radScore = Number.isFinite(rad) ? clamp(rad/900*100) : null;
+  return Math.round(Math.max(uvScore ?? 0,radScore ?? 0));
+}
+function scoreAir(a) {
+  if (!a) return null;
+  const pm = a.pm2_5, ozone = a.ozone;
+  if (!Number.isFinite(pm) && !Number.isFinite(ozone)) return null;
+  // Approximate screening scale only; not an official AQI calculation.
+  const p = Number.isFinite(pm) ? clamp(pm/75*100) : 0;
+  const o = Number.isFinite(ozone) ? clamp(ozone/160*100) : 0;
+  return Math.round(Math.max(p,o));
+}
+function scoreCumulative(daily) {
+  if (!daily?.temperature_2m_max?.length) return null;
+  const maxes = daily.temperature_2m_max;
+  const mins = daily.temperature_2m_min || [];
+  let hotStreak = 0;
+  for (let i=maxes.length-1;i>=0;i--) { if (Number(maxes[i]) >= 35) hotStreak++; else break; }
+  const warmNights = mins.filter(v => Number(v)>=26).length;
+  const s = clamp(hotStreak*11 + warmNights*8 + Math.max(0,(Number(maxes[maxes.length-1])-35))*2);
+  return { score:Math.round(s), hotStreak, warmNights, lastMax:maxes[maxes.length-1], lastMin:mins[mins.length-1] };
+}
+function levelFor(score) { return riskLevels.find(x=>score<=x.max) || riskLevels[4]; }
+function exposurePeriod() {
+  const selected = $("exposureTime").value;
+  if (selected !== "auto") return selected;
+  const h = new Date().getHours();
+  return h>=11 && h<16 ? "peak" : h<11 ? "morning" : "evening";
+}
+function calculate() {
+  if (!conditions) return;
+  const w=conditions.weather?.current||{}, a=conditions.air?.current||{};
+  const heat=scoreHeat(w), solar=scoreSolar(a,w), air=scoreAir(a), cum=scoreCumulative(conditions.weather?.daily);
+  const age=Number($("age").value)||16, job=$("job").value, duration=Number($("duration").value), period=exposurePeriod();
+  const available=[heat,solar,air,cum?.score].filter(v=>v!==null);
+  if (!available.length) return;
+  // Strongest hazard is retained; exposure context can raise but never dilute the warning.
+  let base=Math.max(...available);
+  let personal=(age>=65?9:age<5?8:0)+(job==="construction"?10:job==="outdoor"?7:job==="elderly"?9:0)+(duration*3)+(period==="peak"?8:period==="morning"?2:0);
+  let score=Math.round(clamp(base+personal));
+  const level=levelFor(score);
+  $("riskRing").style.setProperty("--risk",level.color); $("riskRing").style.setProperty("--angle",(score*3.6)+"deg");
+  $("riskScore").textContent=score; $("riskLevel").textContent=level.label; $("riskLevel").style.color=level.color;
+  $("riskSummary").textContent=level.summary;
+  $("assessmentTime").textContent="Updated "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  $("heatTag").textContent="Heat: "+(heat===null?"N/A":heat+"/100");
+  $("sunTag").textContent="Sun: "+(solar===null?"N/A":solar+"/100");
+  $("airTag").textContent="Air: "+(air===null?"N/A":air+"/100");
+  const drivers=[];
+  if(heat!==null && heat>=35) drivers.push("High apparent temperature / humidity / low wind");
+  if(solar!==null && solar>=35) drivers.push("Elevated UV or solar radiation");
+  if(air!==null && air>=35) drivers.push("Air-quality pollutant indicator elevated");
+  if(cum && cum.score>=20) drivers.push(`${cum.hotStreak} consecutive hot day(s); ${cum.warmNights} warm night(s) in recent data`);
+  if(period==="peak" && duration>0) drivers.push("Outdoor exposure during peak sun hours");
+  if(!drivers.length) drivers.push("No strong elevated indicator in the available data");
+  $("drivers").innerHTML=drivers.map(x=>`<li>• ${x}</li>`).join("");
+  let advice=[];
+  if(score>=60) advice=["Avoid strenuous outdoor activity during peak heat and sun.","Move to a cooler or shaded place; take regular cooling breaks.","Drink water regularly if alert and able to swallow; follow personal medical advice."];
+  else if(score>=35) advice=["Prefer shade and lighter activity.","Carry drinking water and take regular breaks.","Recheck conditions before extended outdoor activity."];
+  else advice=["Continue sensible sun and heat precautions.","Drink water regularly and take breaks as needed.","Check again if the weather or activity changes."];
+  if(solar!==null&&solar>=55) advice.unshift("Use shade, protective clothing and broad-spectrum sunscreen.");
+  if(air!==null&&air>=60) advice.push("Reduce prolonged outdoor exertion, especially if you have breathing symptoms.");
+  $("advice").innerHTML=[...new Set(advice)].map(x=>`<li>• ${x}</li>`).join("");
+  renderDimension("thermal",heat,heat===null?"Unavailable":"Heat screening indicator",`Feels like ${fmt(w.apparent_temperature)}°C · RH ${fmt(w.relative_humidity_2m,0)}% · wind ${fmt(w.wind_speed_10m)} km/h`);
+  const uv=a.uv_index??w.uv_index;
+  renderDimension("solar",solar,uv===undefined?"Solar indicator":`UV index ${fmt(uv,1)}`,`Solar radiation ${fmt(w.shortwave_radiation,0)} W/m² · cloud ${fmt(w.cloud_cover,0)}%`);
+  const pm=a.pm2_5,oz=a.ozone;
+  renderDimension("air",air,air===null?"Unavailable":`PM2.5 ${fmt(pm)} µg/m³`,`Ozone ${fmt(oz)} µg/m³ · screening scale, not official AQI`);
+  renderDimension("cumulative",cum?.score??null,cum?`${cum.hotStreak} hot-day streak`:"History unavailable",cum?`Recent warm nights: ${cum.warmNights} · latest daily min ${fmt(cum.lastMin)}°C`:"Recent daily data not available.");
+  const flags=[["Weather",!!conditions.weather?.current],["UV / radiation",uv!==undefined||w.shortwave_radiation!==undefined],["Air quality",!!conditions.air?.current],["Recent history",!!conditions.weather?.daily?.temperature_2m_max]];
+  $("dataFlags").innerHTML=flags.map(([n,ok])=>`<div class="metric"><span class="${ok?'text-emerald-300':'text-amber-300'}">${ok?'● Available':'● Unavailable'}</span><div class="small-label mt-1">${n}</div></div>`).join("");
+  $("dataCoverage").textContent=flags.filter(x=>x[1]).length+" / 4 data groups available";
+}
+function renderDimension(id,score,title,note) {
+  $(id+"Value").textContent=score===null?"Unavailable":score+"/100";
+  $(id+"Bar").style.width=(score??0)+"%";
+  $(id+"Note").textContent=title+" · "+note;
+}
+async function loadConditions() {
+  $("liveStatus").textContent="Loading";
+  try {
+    const res=await fetch(`/api/conditions?latitude=${coords.latitude}&longitude=${coords.longitude}`);
+    if(!res.ok) throw new Error("Weather service returned "+res.status);
+    conditions=await res.json();
+    const w=conditions.weather?.current||{},a=conditions.air?.current||{};
+    $("heroTemp").textContent=fmt(w.temperature_2m)+"°";
+    $("heroFeels").textContent=fmt(w.apparent_temperature)+"°";
+    $("heroUV").textContent=fmt(a.uv_index??w.uv_index,1);
+    $("heroPM").textContent=fmt(a.pm2_5);
+    $("heroLocation").textContent=locationLabel;
+    $("liveStatus").textContent="Live data loaded";
+    $("thermalNote").textContent="Weather observations received.";
+    calculate();
+  } catch(err) {
+    $("liveStatus").textContent="Data unavailable";
+    $("riskSummary").textContent="Could not load live data. Deploy this project to Vercel so its /api/conditions function is available, then refresh.";
+    $("dataCoverage").textContent="Unable to reach data service";
+    console.error(err);
+  }
+}
+$("calculateBtn").addEventListener("click",calculate);
+["age","job","duration","exposureTime"].forEach(id=>$(id).addEventListener("change",calculate));
+$("locateBtn").addEventListener("click",()=>{
+  if(!navigator.geolocation){alert("Location is not supported by this browser.");return;}
+  $("locateBtn").textContent="Locating…";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    coords={latitude:pos.coords.latitude,longitude:pos.coords.longitude};
+    locationLabel="Your current location"; $("place").value=locationLabel; $("locateBtn").textContent="◎ Locate"; loadConditions();
+  },()=>{$("locateBtn").textContent="◎ Locate";alert("Location permission was not granted. Hyderabad remains selected.");},{timeout:10000});
+});
+$("place").addEventListener("change",()=>{ if($("place").value.trim().toLowerCase().includes("hyderabad")){coords={latitude:17.385,longitude:78.4867};locationLabel="Hyderabad, India";loadConditions();} });
+let workers=JSON.parse(localStorage.getItem("hs_workers")||"null")||[
+  {name:"Worker 01",last:"Not checked in",status:"Needs check-in"},
+  {name:"Worker 02",last:"1:05 PM",status:"Checked in"},
+  {name:"Worker 03",last:"Not checked in",status:"Needs check-in"}
+];
+function saveWorkers(){localStorage.setItem("hs_workers",JSON.stringify(workers));}
+function renderWorkers(){
+  $("workerRows").innerHTML=workers.map((w,i)=>`<tr class="border-b border-white/5"><td class="py-4 font-semibold">${escapeHtml(w.name)}</td><td class="py-4 text-slate-400">${escapeHtml(w.last)}</td><td class="py-4"><span class="pill">${escapeHtml(w.status)}</span></td><td class="py-4 text-right"><button class="btn btn-secondary text-xs" data-check="${i}">Log check-in</button></td></tr>`).join("");
+  document.querySelectorAll("[data-check]").forEach(b=>b.addEventListener("click",()=>{let w=workers[Number(b.dataset.check)];w.last=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});w.status="Checked in";saveWorkers();renderWorkers();}));
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("addWorker").addEventListener("click",()=>{const n=prompt("Name or label for this person:");if(n&&n.trim()){workers.push({name:n.trim(),last:"Not checked in",status:"Needs check-in"});saveWorkers();renderWorkers();}});
+renderWorkers();
+let deliveries=JSON.parse(localStorage.getItem("hs_deliveries")||"[]");
+function renderDeliveries(){ $("deliveryLog").innerHTML=deliveries.length?deliveries.slice().reverse().map(d=>`<div class="flex justify-between gap-3 text-sm border-b border-white/5 pb-3"><div><div class="font-semibold">${escapeHtml(d.label)}</div><div class="small-label">${escapeHtml(d.time)}</div></div><span class="text-emerald-300">${escapeHtml(d.status)}</span></div>`).join(""):'<p class="text-sm muted">No delivery requests yet.</p>'; }
+$("sendBot").addEventListener("click",()=>{
+  const now=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  $("botStatus").textContent="Request logged";$("botMessage").textContent="A demo delivery request has been recorded locally. No robot command was transmitted.";
+  deliveries.push({label:"Water delivery request",time:now,status:"Demo only"});localStorage.setItem("hs_deliveries",JSON.stringify(deliveries));renderDeliveries();
+});
+renderDeliveries();
+const armNames=["Base","Shoulder","Elbow","Gripper"];
+$("armControls").innerHTML=armNames.map(n=>`<label><div class="flex justify-between text-sm"><span>${n}</span><strong id="v${n}">90°</strong></div><input type="range" min="0" max="180" value="90" data-arm="${n}"></label>`).join("");
+document.querySelectorAll("[data-arm]").forEach(el=>el.addEventListener("input",()=>{$("v"+el.dataset.arm).textContent=el.value+"°";}));
+$("sosBtn").addEventListener("click",()=>{$("sosPanel").classList.remove("hidden");$("sosPanel").scrollIntoView({behavior:"smooth",block:"nearest"});});
+loadConditions();
+setInterval(loadConditions,10*60*1000);
+</script>
+</body>
+</html>
